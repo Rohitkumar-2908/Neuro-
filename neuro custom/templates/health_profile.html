@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Health & Safety Profile — Neuro-Pulse AI{% endblock %}
+{% block content %}
+
+<div class="glass card">
+  <h1 style="font-size:24px;">🩺 Health &amp; Safety Profile</h1>
+  <p>{{ disclaimer }}</p>
+  {% if saved %}
+  <div class="pill" style="background:rgba(16,185,129,0.12);color:#10B981;">✓ Saved</div>
+  {% endif %}
+</div>
+
+<div class="glass card">
+  <form method="post" action="{{ url_for('health_profile') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+    <h3 style="font-size:15px;margin-bottom:14px;">Do any of these apply to you? (optional, private, editable any time)</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:20px;">
+      {% for c in conditions %}
+      <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);cursor:pointer;">
+        <input type="checkbox" name="conditions" value="{{ c.id }}" {{ 'checked' if c.id in selected }} style="width:18px;height:18px;" />
+        <span>{{ c.emoji }}</span>
+        <span style="font-size:13.5px;">{{ c.label }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <button class="btn btn-primary" type="submit">Save Health Profile</button>
+  </form>
+</div>
+
+<div class="glass card" style="background:rgba(56,189,248,0.06);border-color:rgba(56,189,248,0.25);">
+  <p style="margin:0;font-size:13px;">
+    ℹ️ Neuro-Pulse is not a medical device and doesn't diagnose anything. When a condition you've flagged here is
+    relevant to a specific game or exercise, we'll show a short caution note before you start — always follow your
+    own doctor's guidance over anything shown in this app.
+  </p>
+</div>
+
+{% endblock %}

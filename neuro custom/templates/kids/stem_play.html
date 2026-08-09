@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ puzzle.name }} — Neuro-Pulse AI{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('stem_home') }}" class="text-muted" style="font-size:13px;">← Back to STEM Zone</a>
+<h1 style="margin-top:8px;">{{ puzzle.emoji }} {{ puzzle.name }}</h1>
+<p>{{ puzzle.tagline }}</p>
+
+<div class="player-shell">
+  <div class="camera-panel" id="camera-panel">
+    <img id="webcam-stream" alt="Live camera feed" />
+    <canvas id="game-canvas"></canvas>
+
+    <div class="rep-hud"><div class="rep-count" id="rep-count">0</div><div class="rep-label">Solved</div></div>
+
+    <div class="camera-gate" id="camera-gate">
+      <div style="font-size:44px;">📷</div>
+      <h3 style="color:white;">Ready to solve with your body?</h3>
+      <p style="color:rgba(255,255,255,0.7);max-width:340px;">This uses the camera on the computer running Neuro-Pulse — no browser permission needed.</p>
+      <button class="btn btn-primary" id="enable-camera-btn">Turn on Camera</button>
+      <p id="camera-error" style="color:#FDA4AF;font-size:13px;"></p>
+    </div>
+  </div>
+
+  <div class="sidebar-panel glass">
+    <div class="mascot-stage" id="mascot-stage"></div>
+    <div>
+      <h3 style="font-size:15px;">XP this session</h3>
+      <div style="font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--violet);" id="session-xp">0</div>
+    </div>
+    <div>
+      <h3 style="font-size:15px;">How to play</h3>
+      {% if puzzle.subject in ('math', 'agriculture', 'science') %}
+      <p style="font-size:13.5px;">Three answers appear on screen — left, center, and right. Move your whole body to stand under the correct one and hold for a second!</p>
+      {% else %}
+      <p style="font-size:13.5px;">{{ chem_puzzle.hint }} Raise your <strong>left hand</strong> to add a reactant coefficient, your <strong>right hand</strong> to add a product coefficient. Duck down to check your answer.</p>
+      {% endif %}
+    </div>
+    <button class="btn btn-ghost btn-block" id="end-session-btn">Finish &amp; Save Session</button>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.NEUROPULSE_STEM_PUZZLE = {{ puzzle | tojson }};
+  window.NEUROPULSE_MOVE_PROBLEM = {{ move_problem | tojson }};
+  window.NEUROPULSE_CHEM_PUZZLE = {{ chem_puzzle | tojson }};
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+  }
+}
+</script>
+<script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+<script src="{{ url_for('static', filename='js/angles.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pose-engine.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/mascot3d.js') }}"></script>
+<script src="{{ url_for('static', filename='js/stem-puzzles.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chat-widget.js') }}"></script>
+{% endblock %}

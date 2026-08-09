@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Log in — Neuro-Pulse AI{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-blob" style="width:340px;height:340px;background:#A855F7;top:-80px;left:-100px;"></div>
+  <div class="auth-blob" style="width:280px;height:280px;background:#10B981;bottom:-60px;right:-80px;animation-delay:-3s;"></div>
+  <div class="auth-blob" style="width:220px;height:220px;background:#38BDF8;bottom:20%;left:8%;animation-delay:-6s;"></div>
+  <div class="auth-blob" style="width:180px;height:180px;background:#FB7185;top:12%;right:12%;animation-delay:-1.5s;"></div>
+  <canvas id="login-particles" style="position:absolute;inset:0;z-index:1;pointer-events:none;"></canvas>
+
+  <div class="auth-card glass">
+    <div class="duo-mascot-wrap">
+      <div class="duo-mascot" id="duo-mascot" data-variant="login">
+        <span class="duo-streak-badge">🔥 Let's go!</span>
+        <div class="duo-eye left"><div class="duo-pupil"></div></div>
+        <div class="duo-eye right"><div class="duo-pupil"></div></div>
+        <div class="duo-cheek left"></div>
+        <div class="duo-cheek right"></div>
+      </div>
+      <div class="duo-speech-bubble" id="duo-speech"></div>
+    </div>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-subtitle">Move more. Play more. Together — for kids and grown-ups.</p>
+
+    {% if error %}<div class="error-banner">{{ error }}</div>{% endif %}
+
+    <form method="post" action="{{ url_for('login') }}">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" name="username" value="{{ username or '' }}" required autofocus placeholder="e.g. star_catcher_99" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="••••••••" />
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Log in</button>
+    </form>
+
+    <p class="auth-switch">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/login-animation.js') }}"></script>
+<script src="{{ url_for('static', filename='js/duo-mascot.js') }}"></script>
+{% endblock %}

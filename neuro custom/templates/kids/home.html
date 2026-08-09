@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Kids Zone — Neuro-Pulse AI{% endblock %}
+{% block content %}
+<div class="glass card" style="text-align:center;">
+  <h1 style="font-size:28px;">🎮 Kids Zone</h1>
+  <p>Pick a game and get moving! Your webcam turns you into the controller.</p>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+    <a class="btn btn-ghost" href="{{ url_for('kids_plan') }}">📋 My Daily Plan</a>
+    <a class="btn btn-ghost" href="{{ url_for('stem_home') }}">🧪 STEM Zone</a>
+    <a class="btn btn-ghost" href="{{ url_for('kids_buddy') }}">🤖 Chat with Pulse Buddy</a>
+  </div>
+</div>
+
+<div class="section-header"><h2>All Games</h2></div>
+<div class="activity-grid">
+  {% for g in games %}
+  <a class="glass activity-card" href="{{ url_for('kids_play', game_id=g.id) }}">
+    <div class="glow-ring" style="background:{{ g.color }};"></div>
+    <span class="emoji">{{ g.emoji }}</span>
+    <h3>{{ g.name }}</h3>
+    <p>{{ g.tagline }}</p>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat-widget.js') }}"></script>
+{% endblock %}

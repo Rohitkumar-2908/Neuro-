@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant — Neuro-Pulse AI{% endblock %}
+{% block content %}
+
+<h1 style="margin-bottom:4px;">🤖 {{ assistant_name }}</h1>
+<p>Talk or type — your camera is completely optional here. Turn it on only if you want to.</p>
+
+<div class="call-shell glass">
+  <div class="call-stage" id="call-stage">
+    <div class="call-mascot-stage" id="call-mascot-stage"></div>
+    <div class="call-name-tag">{{ assistant_name }} {{ '🧒' if is_kid else '🏋️' }}</div>
+
+    <div class="call-self-pip" id="call-self-pip" style="display:none;">
+      <img id="webcam-stream" alt="Your camera" />
+    </div>
+
+    <div class="call-captions" id="call-captions">
+      <p class="call-caption-line assistant">Hi! {{ "I'm Pulse Buddy — ask me what to play, or just say hi! 👋" if is_kid else "I'm your coach — ask about form, exercises, or motivation." }}</p>
+    </div>
+  </div>
+
+  <div class="call-controls">
+    <button id="mic-btn" class="call-control-btn" type="button" title="Toggle voice input">🎤</button>
+    <button id="cam-btn" class="call-control-btn" type="button" title="Turn your camera on/off (optional)">📷</button>
+    <button id="end-call-btn" class="call-control-btn call-control-end" type="button" title="End call">📞</button>
+  </div>
+
+  <div class="call-text-row">
+    <input id="call-text-input" type="text" placeholder="Type a message…" autocomplete="off" />
+    <button id="call-send-btn" class="btn btn-primary" type="button">Send</button>
+  </div>
+  <p id="call-error" style="color:#FDA4AF;font-size:12.5px;margin:8px 0 0;"></p>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.NEUROPULSE_IS_KID = {{ is_kid | tojson }};
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+  }
+}
+</script>
+<script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/mascot3d.js') }}"></script>
+<script src="{{ url_for('static', filename='js/assistant-call.js') }}"></script>
+{% endblock %}

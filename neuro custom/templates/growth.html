@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Growth & Health — Neuro-Pulse AI{% endblock %}
+{% block content %}
+
+<div class="glass card">
+  <h1 style="font-size:26px;">📈 Growth &amp; Health</h1>
+  <p>Biomechanical trends estimated from your webcam sessions — reflexes, jump power, symmetry, and form accuracy over time.</p>
+  <div class="error-banner" style="background:rgba(56,189,248,0.1);border-color:rgba(56,189,248,0.3);color:#0369A1;">
+    ℹ️ These are webcam-estimated, rule-based patterns for awareness only — not a medical diagnosis and not a professional scouting evaluation. Always check with a qualified coach, physical therapist, or doctor before acting on a flag below.
+  </div>
+</div>
+
+{% if not has_any_data %}
+<div class="glass card" style="text-align:center;padding:50px 20px;">
+  <div style="font-size:40px;">🏃</div>
+  <h3>No data yet</h3>
+  <p>Play a few games or complete a few exercises with your camera on, and your growth trends will appear here.</p>
+</div>
+{% else %}
+
+<div class="section-header"><h2>Trends</h2></div>
+<div class="activity-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr));">
+  {% for key, info in summary.items() %}
+  <div class="glass card">
+    <div class="flex-between">
+      <h3 style="font-size:15px;margin:0;">{{ info.label }}</h3>
+      {% if info.direction == 'up' %}<span class="pill" style="background:rgba(16,185,129,0.12);color:#10B981;">Improving ↑</span>
+      {% elif info.direction == 'down' %}<span class="pill" style="background:rgba(251,113,133,0.12);color:#FB7185;">Watch ↓</span>
+      {% else %}<span class="pill" style="background:var(--bg-soft);color:var(--text-muted);">Tracking</span>{% endif %}
+    </div>
+    <div style="margin:10px 0;">{{ charts_by_metric[key] | safe }}</div>
+    <p style="margin:0;font-size:13px;">Latest: <strong>{{ '%.0f'|format(info.latest) }}{{ info.unit }}</strong> · {{ info.session_count }} sessions tracked</p>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="section-header"><h2>⚠️ Injury-Risk Flags</h2></div>
+{% if risk_flags %}
+<div class="plan-list">
+  {% for f in risk_flags %}
+  <div class="glass plan-item" style="align-items:flex-start;">
+    <span class="plan-emoji">🟠</span>
+    <span class="plan-info">
+      <h4>{{ f.title }}</h4>
+      <p>{{ f.detail }}</p>
+      <p style="color:var(--text);font-weight:600;font-size:12.5px;">{{ f.suggestion }}</p>
+    </span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="glass card"><p style="margin:0;">No risk patterns detected yet. Keep tracking sessions for more signal.</p></div>
+{% endif %}
+
+<div class="section-header"><h2>🌟 Talent Flags</h2></div>
+{% if talent_flags %}
+<div class="plan-list">
+  {% for f in talent_flags %}
+  <div class="glass plan-item" style="align-items:flex-start;">
+    <span class="plan-emoji">🌟</span>
+    <span class="plan-info">
+      <h4>{{ f.title }}</h4>
+      <p>{{ f.detail }}</p>
+      <p style="color:var(--text);font-weight:600;font-size:12.5px;">{{ f.suggestion }}</p>
+    </span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="glass card"><p style="margin:0;">Keep training — standout patterns will show up here as more sessions are tracked.</p></div>
+{% endif %}
+
+<div class="section-header"><h2>Recent Sessions</h2></div>
+<div class="glass card">
+  {% for r in recent %}
+  <div class="flex-between" style="padding:10px 0; {{ 'border-bottom:1px solid var(--border);' if not loop.last }}">
+    <span>{{ r['activity_id'] }} <span class="text-muted">· {{ r['logged_on'] }}</span></span>
+    <span class="text-muted" style="font-size:12.5px;">
+      {% if r['reaction_ms'] %}⚡{{ '%.0f'|format(r['reaction_ms']) }}ms{% endif %}
+      {% if r['symmetry_score'] %}&nbsp;·&nbsp;⚖️{{ '%.0f'|format(r['symmetry_score']) }}%{% endif %}
+      {% if r['jump_explosion_index'] %}&nbsp;·&nbsp;🚀{{ '%.1f'|format(r['jump_explosion_index']) }}{% endif %}
+    </span>
+  </div>
+  {% endfor %}
+</div>
+
+{% endif %}
+{% endblock %}

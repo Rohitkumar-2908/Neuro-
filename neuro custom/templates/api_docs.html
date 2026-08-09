@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}API Docs — Neuro-Pulse AI{% endblock %}
+{% block content %}
+<div class="glass card">
+  <h1 style="font-size:24px;">🔌 Backend Route Explorer</h1>
+  <p>Every route this Flask backend serves — method, whether it needs login, and what it does. If the server feels like it's "not showing anything," this page is the ground truth for what's actually running.</p>
+</div>
+
+<div class="glass card" style="overflow-x:auto;">
+  <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+    <thead>
+      <tr style="text-align:left;border-bottom:2px solid var(--border);">
+        <th style="padding:10px 8px;">Path</th>
+        <th style="padding:10px 8px;">Methods</th>
+        <th style="padding:10px 8px;">Auth</th>
+        <th style="padding:10px 8px;">Description</th>
+        <th style="padding:10px 8px;">Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in routes %}
+      <tr style="border-bottom:1px solid var(--border); {{ 'opacity:0.5;' if not r.registered }}">
+        <td style="padding:10px 8px;font-family:var(--font-mono, monospace);white-space:nowrap;">{{ r.path }}</td>
+        <td style="padding:10px 8px;">
+          {% for m in r.methods %}<span class="pill" style="background:var(--accent-soft);color:var(--accent);margin-right:4px;">{{ m }}</span>{% endfor %}
+        </td>
+        <td style="padding:10px 8px;">{{ '🔒' if r.auth else ('—' if r.auth is none else '🔓') }}</td>
+        <td style="padding:10px 8px;">{{ r.description }}</td>
+        <td style="padding:10px 8px;color:var(--text-muted);">
+          {% if r.rate_limited %}⏱ {{ r.rate_limited }}{% endif %}
+          {% if not r.registered %}⚠️ not registered{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="glass card">
+  <h3 style="font-size:15px;">Testing an endpoint manually</h3>
+  <p>GET routes work by just visiting the URL. POST routes (🔒 marked, under <code>/api/</code>) need a valid session (log in first) and a CSRF token — the browser handles this automatically via <code>static/js/csrf.js</code> when you use the app normally. Testing them with curl/Postman directly will get a 403 without a matching <code>csrf_token</code> cookie + <code>X-CSRFToken</code> header, by design (see <code>security.py</code>).</p>
+</div>
+{% endblock %}

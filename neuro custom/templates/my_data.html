@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}My Data — Neuro-Pulse AI{% endblock %}
+{% block content %}
+
+<div class="glass card">
+  <h1 style="font-size:24px;">🔎 My Data</h1>
+  <p>Everything Neuro-Pulse has stored about your account, in one place. It's yours — view it, download a copy, or delete it entirely whenever you want.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a class="btn btn-primary" href="{{ url_for('api_my_data_export') }}">⬇️ Download my data (JSON)</a>
+    <button class="btn btn-ghost" id="show-delete-btn" type="button">🗑️ Delete my account</button>
+  </div>
+</div>
+
+<div id="delete-panel" class="glass card" style="display:none;border-color:rgba(251,113,133,0.4);background:rgba(251,113,133,0.06);">
+  <h3 style="font-size:15px;margin-bottom:6px;">Delete your account permanently</h3>
+  <p style="font-size:13px;margin-bottom:12px;">This removes your account, every activity you've logged, your chat history, and everything else — immediately, and it can't be undone. Enter your password to confirm.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <input type="password" id="delete-password" placeholder="Your password" style="padding:11px 14px;border-radius:12px;border:1px solid var(--border);flex:1;min-width:180px;" />
+    <button class="btn btn-primary" id="confirm-delete-btn" style="background:#DC2626;">Permanently Delete</button>
+  </div>
+  <p id="delete-error" style="color:#DC2626;font-size:13px;margin:10px 0 0;"></p>
+</div>
+
+<div class="stat-grid" style="margin-top:16px;">
+  <div class="glass stat-tile"><div class="label">Total Sessions</div><div class="value">{{ totals['total_sessions'] }}</div></div>
+  <div class="glass stat-tile"><div class="label">Total XP</div><div class="value">{{ totals['total_xp'] }}</div></div>
+  <div class="glass stat-tile"><div class="label">Day Streak</div><div class="value">🔥 {{ streak }}</div></div>
+  <div class="glass stat-tile"><div class="label">Chat Messages</div><div class="value">{{ chat_history|length }}</div></div>
+</div>
+
+<div class="section-header"><h2>Activity History ({{ activity_history|length }})</h2></div>
+<div class="glass card" style="max-height:360px;overflow-y:auto;">
+  {% for r in activity_history %}
+  <div class="flex-between" style="padding:9px 0; {{ 'border-bottom:1px solid var(--border);' if not loop.last }}">
+    <span style="font-size:13px;">{{ r['activity_name'] }} <span class="text-muted">· {{ r['category'] }} · {{ r['logged_on'] }}</span></span>
+    <span class="text-muted" style="font-size:12px;">{{ r['reps'] }} reps · {{ r['accuracy'] }}% · +{{ r['xp_earned'] }} XP</span>
+  </div>
+  {% else %}
+  <p style="margin:0;">No activity logged yet.</p>
+  {% endfor %}
+</div>
+
+<div class="section-header"><h2>Biomechanics History ({{ biomechanics_history|length }})</h2></div>
+<div class="glass card" style="max-height:300px;overflow-y:auto;">
+  {% for r in biomechanics_history %}
+  <div class="flex-between" style="padding:9px 0; {{ 'border-bottom:1px solid var(--border);' if not loop.last }}">
+    <span style="font-size:13px;">{{ r['activity_id'] }} <span class="text-muted">· {{ r['logged_on'] }}</span></span>
+    <span class="text-muted" style="font-size:12px;">
+      {% if r['reaction_ms'] %}⚡{{ '%.0f'|format(r['reaction_ms']) }}ms{% endif %}
+      {% if r['symmetry_score'] %}&nbsp;⚖️{{ '%.0f'|format(r['symmetry_score']) }}%{% endif %}
+    </span>
+  </div>
+  {% else %}
+  <p style="margin:0;">No biomechanics data logged yet.</p>
+  {% endfor %}
+</div>
+
+<div class="section-header"><h2>Chat History with Pulse Buddy ({{ chat_history|length }})</h2></div>
+<div class="glass card" style="max-height:300px;overflow-y:auto;">
+  {% for m in chat_history %}
+  <p style="font-size:13px;margin:0 0 8px;"><strong>{{ 'You' if m['sender'] == 'user' else 'Pulse Buddy' }}:</strong> {{ m['message'] }}</p>
+  {% else %}
+  <p style="margin:0;">No chat history yet.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const showBtn = document.getElementById('show-delete-btn');
+  const panel = document.getElementById('delete-panel');
+  const confirmBtn = document.getElementById('confirm-delete-btn');
+  const pwInput = document.getElementById('delete-password');
+  const errEl = document.getElementById('delete-error');
+
+  showBtn.addEventListener('click', () => {
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  });
+
+  confirmBtn.addEventListener('click', async () => {
+    errEl.textContent = '';
+    if (!pwInput.value) {
+      errEl.textContent = 'Please enter your password to confirm.';
+      return;
+    }
+    if (!confirm('This will permanently delete your account and all data. Continue?')) return;
+
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'Deleting…';
+    const res = await window.NPFetch('/api/my-data/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pwInput.value }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      window.location.href = '/login';
+    } else {
+      errEl.textContent = data.error || 'Something went wrong.';
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = 'Permanently Delete';
+    }
+  });
+})();
+</script>
+{% endblock %}

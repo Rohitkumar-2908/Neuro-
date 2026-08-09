@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ exercise.name }} — Neuro-Pulse AI{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('adult_home') }}" class="text-muted" style="font-size:13px;">← Back to Fitness Zone</a>
+<h1 style="margin-top:8px;">{{ exercise.emoji }} {{ exercise.name }}</h1>
+<p>{{ exercise.tagline }} &nbsp;·&nbsp; <span class="text-muted">{{ exercise.camera_tip }}</span></p>
+
+{% if health_warnings %}
+<div class="glass card" style="border-color:rgba(251,191,36,0.4);background:rgba(251,191,36,0.08);">
+  <h3 style="font-size:14px;margin-bottom:8px;">⚠️ Before you start — health notes</h3>
+  {% for w in health_warnings %}
+  <p style="font-size:13px;margin-bottom:6px;"><strong>{{ w.label }}:</strong> {{ w.note }}</p>
+  {% endfor %}
+  <p style="font-size:11.5px;margin:0;color:var(--text-muted);">{{ health_disclaimer }} <a href="{{ url_for('health_profile') }}">Edit health profile</a></p>
+</div>
+{% endif %}
+
+<div class="glass" style="display:inline-flex;padding:4px;border-radius:999px;margin-bottom:16px;">
+  <button class="mode-tab active" id="tab-camera-btn" type="button">📷 Camera Mode</button>
+  <button class="mode-tab" id="tab-tutorial-btn" type="button">🎬 Tutorial (No Camera)</button>
+</div>
+
+<div class="player-shell" id="camera-mode-view">
+  <div class="camera-panel" id="camera-panel">
+    <img id="webcam-stream" alt="Live camera feed" />
+
+    <div class="motivation-banner" id="motivation-banner">{{ exercise.tagline }}</div>
+    <div class="rep-hud">
+      <div class="rep-count" id="rep-count">0</div>
+      <div class="rep-label" id="rep-label">{{ 'Seconds Held' if exercise.metric == 'hold_timer' else 'Reps' }}</div>
+    </div>
+
+    <div class="camera-gate" id="camera-gate">
+      <div style="font-size:44px;">📷</div>
+      <h3 style="color:white;">Ready for {{ exercise.name }}s?</h3>
+      <p style="color:rgba(255,255,255,0.7);max-width:340px;">{{ exercise.camera_tip }} This uses the camera on the computer running Neuro-Pulse — no browser permission needed. Prefer not to use it? Switch to Tutorial Mode above instead.</p>
+      <button class="btn btn-primary" id="enable-camera-btn">Turn on Camera</button>
+      <p id="camera-error" style="color:#FDA4AF;font-size:13px;"></p>
+    </div>
+  </div>
+
+  <div class="sidebar-panel glass">
+    <div class="mascot-stage" id="mascot-stage"></div>
+    <div>
+      <h3 style="font-size:15px;">Live form</h3>
+      <div id="form-score" style="font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--emerald);">—</div>
+    </div>
+    <div>
+      <h3 style="font-size:15px;">Session stats</h3>
+      <div class="flex-between" style="font-size:13.5px;"><span class="text-muted">XP earned</span><span id="session-xp">0</span></div>
+      <div class="flex-between" style="font-size:13.5px;"><span class="text-muted">Calories</span><span id="session-cal">0.0</span></div>
+    </div>
+    <button class="btn btn-ghost btn-block" id="end-session-btn">Finish &amp; Save Session</button>
+  </div>
+</div>
+
+<div class="player-shell" id="tutorial-mode-view" style="display:none;">
+  <div class="camera-panel" style="background:var(--bg-soft);">
+    <canvas id="tutorial-canvas" width="640" height="420" style="width:100%;height:100%;"></canvas>
+  </div>
+
+  <div class="sidebar-panel glass">
+    <h3 style="font-size:16px;margin-bottom:2px;">How to do a {{ exercise.name }}</h3>
+    <p style="font-size:12.5px;margin-bottom:12px;">No camera needed — learn the movement here, then try it on your own whenever you're ready.</p>
+    <ol style="padding-left:18px;margin:0 0 16px;display:flex;flex-direction:column;gap:8px;">
+      {% for step in exercise.tutorial_steps %}
+      <li style="font-size:13.5px;">{{ step }}</li>
+      {% endfor %}
+    </ol>
+    <h3 style="font-size:14px;margin-bottom:6px;">Form tips</h3>
+    <ul style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:6px;">
+      {% for tip in exercise.tutorial_tips %}
+      <li style="font-size:12.5px;color:var(--text-muted);">{{ tip }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.NEUROPULSE_EXERCISE = {{ exercise | tojson }};
+  window.NEUROPULSE_MOTIVATION_LINES = {{ motivational_lines | tojson }};
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+  }
+}
+</script>
+<script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+<script src="{{ url_for('static', filename='js/angles.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pose-engine.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/mascot3d.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tutorial-animator.js') }}"></script>
+<script src="{{ url_for('static', filename='js/adult-exercises.js') }}"></script>
+<script>
+(function () {
+  const camTab = document.getElementById('tab-camera-btn');
+  const tutTab = document.getElementById('tab-tutorial-btn');
+  const camView = document.getElementById('camera-mode-view');
+  const tutView = document.getElementById('tutorial-mode-view');
+  const tutCanvas = document.getElementById('tutorial-canvas');
+  let tutHandle = null;
+
+  function showCamera() {
+    camTab.classList.add('active'); tutTab.classList.remove('active');
+    camView.style.display = ''; tutView.style.display = 'none';
+    if (tutHandle) { tutHandle.stop(); tutHandle = null; }
+  }
+  function showTutorial() {
+    tutTab.classList.add('active'); camTab.classList.remove('active');
+    camView.style.display = 'none'; tutView.style.display = '';
+    if (window.NPCameraEngineInstance) window.NPCameraEngineInstance.stop();
+    tutCanvas.width = tutCanvas.clientWidth || 640;
+    tutCanvas.height = tutCanvas.clientHeight || 420;
+    tutHandle = window.NPTutorialAnimator.start(tutCanvas, window.NEUROPULSE_EXERCISE.animation_type, window.NEUROPULSE_EXERCISE.color);
+  }
+  camTab.addEventListener('click', showCamera);
+  tutTab.addEventListener('click', showTutorial);
+})();
+</script>
+{% endblock %}

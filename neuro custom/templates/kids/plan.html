@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My Daily Plan — Kids{% endblock %}
+{% block content %}
+<a href="{{ url_for('kids_home') }}" class="text-muted" style="font-size:13px;">← Back to Kids Zone</a>
+<h1 style="margin-top:8px;">📋 My Daily Plan</h1>
+<p>Finish today's list and become a Neuro-Pulse champion!</p>
+
+<div class="plan-list" id="plan-list">
+  {% for item in plan %}
+  <div class="glass plan-item {{ 'done' if item.id in done_today }}" data-item-id="{{ item.id }}">
+    <div class="plan-checkbox {{ 'checked' if item.id in done_today }}" data-toggle>{{ '✓' if item.id in done_today }}</div>
+    <span class="plan-emoji">{{ item.emoji }}</span>
+    <span class="plan-info"><h4>{{ item.title }}</h4><p>{{ item.detail }}</p></span>
+    <a href="{{ item.link }}" class="btn btn-ghost" style="padding:8px 14px;font-size:12.5px;">Go</a>
+    <span class="plan-xp">+{{ item.xp }} XP</span>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat-widget.js') }}"></script>
+<script>
+document.querySelectorAll('[data-toggle]').forEach(box => {
+  box.addEventListener('click', async () => {
+    const row = box.closest('.plan-item');
+    const itemId = row.dataset.itemId;
+    const nowChecked = !box.classList.contains('checked');
+    box.classList.toggle('checked', nowChecked);
+    box.textContent = nowChecked ? '✓' : '';
+    row.classList.toggle('done', nowChecked);
+    await window.NPFetch('/api/plan/toggle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ item_id: itemId, done: nowChecked })
+    });
+  });
+});
+</script>
+{% endblock %}

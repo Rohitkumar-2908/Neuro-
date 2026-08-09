@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ game.name }} — Neuro-Pulse AI{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('kids_home') }}" class="text-muted" style="font-size:13px;">← Back to Kids Zone</a>
+<h1 style="margin-top:8px;">{{ game.emoji }} {{ game.name }}</h1>
+<p>{{ game.tagline }}</p>
+
+{% if health_warnings %}
+<div class="glass card" style="border-color:rgba(251,191,36,0.4);background:rgba(251,191,36,0.08);">
+  <h3 style="font-size:14px;margin-bottom:8px;">⚠️ Before you start — health notes</h3>
+  {% for w in health_warnings %}
+  <p style="font-size:13px;margin-bottom:6px;"><strong>{{ w.label }}:</strong> {{ w.note }}</p>
+  {% endfor %}
+  <p style="font-size:11.5px;margin:0;color:var(--text-muted);">{{ health_disclaimer }} <a href="{{ url_for('health_profile') }}">Edit health profile</a></p>
+</div>
+{% endif %}
+
+<div class="player-shell">
+  <div class="camera-panel" id="camera-panel">
+    <img id="webcam-stream" alt="Live camera feed" />
+    <canvas id="game-canvas"></canvas>
+
+    <div class="motivation-banner" id="encourage-banner">Let's go catch some stars! ⭐</div>
+    <div class="rep-hud"><div class="rep-count" id="rep-count">0</div><div class="rep-label">Caught</div></div>
+
+    <div class="camera-gate" id="camera-gate">
+      <div style="font-size:44px;">📷</div>
+      <h3 style="color:white;">Ready to play {{ game.name }}?</h3>
+      <p style="color:rgba(255,255,255,0.7);max-width:340px;">This uses the camera on the computer running Neuro-Pulse — no browser permission needed. Nothing is recorded or saved.</p>
+      <button class="btn btn-primary" id="enable-camera-btn">Turn on Camera</button>
+      <p id="camera-error" style="color:#FDA4AF;font-size:13px;"></p>
+    </div>
+  </div>
+
+  <div class="sidebar-panel glass">
+    <div class="mascot-stage" id="mascot-stage"></div>
+    <div>
+      <h3 style="font-size:15px;">XP this session</h3>
+      <div style="font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--violet);" id="session-xp">0</div>
+    </div>
+    <div>
+      <h3 style="font-size:15px;">How to play</h3>
+      <p style="font-size:13.5px;">{{ game.tagline }} Move your whole body — reach with your hands or duck with your head to play!</p>
+    </div>
+    <button class="btn btn-ghost btn-block" id="end-session-btn">Finish &amp; Save Session</button>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.NEUROPULSE_GAME = {{ game | tojson }};
+  window.NEUROPULSE_ENCOURAGEMENT = {{ encouragement | tojson }};
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+  }
+}
+</script>
+<script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+<script src="{{ url_for('static', filename='js/angles.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pose-engine.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/mascot3d.js') }}"></script>
+<script src="{{ url_for('static', filename='js/kids-games.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chat-widget.js') }}"></script>
+{% endblock %}

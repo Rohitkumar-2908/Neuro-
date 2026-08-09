@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Create account — Neuro-Pulse AI{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-blob" style="width:320px;height:320px;background:#10B981;top:-60px;right:-100px;"></div>
+  <div class="auth-blob" style="width:260px;height:260px;background:#A855F7;bottom:-80px;left:-60px;animation-delay:-4s;"></div>
+  <div class="auth-blob" style="width:200px;height:200px;background:#F59E0B;bottom:10%;right:10%;animation-delay:-2s;"></div>
+  <canvas id="login-particles" style="position:absolute;inset:0;z-index:1;pointer-events:none;"></canvas>
+
+  <div class="auth-card glass">
+    <div class="duo-mascot-wrap">
+      <div class="duo-mascot" id="duo-mascot" data-variant="register" style="background:radial-gradient(circle at 35% 30%, #C084FC, #A855F7);">
+        <span class="duo-streak-badge" style="background:linear-gradient(135deg,#38BDF8,#A855F7);">👋 Hi!</span>
+        <div class="duo-eye left"><div class="duo-pupil"></div></div>
+        <div class="duo-eye right"><div class="duo-pupil"></div></div>
+        <div class="duo-cheek left"></div>
+        <div class="duo-cheek right"></div>
+      </div>
+      <div class="duo-speech-bubble" id="duo-speech"></div>
+    </div>
+    <h1 class="auth-title">Join Neuro-Pulse</h1>
+    <p class="auth-subtitle">Tell us who's playing so we can tailor the fun.</p>
+
+    {% if error %}<div class="error-banner">{{ error }}</div>{% endif %}
+
+    <form method="post" action="{{ url_for('register') }}">
+      <div class="field">
+        <label>I am a...</label>
+        <div class="profile-toggle">
+          <input type="radio" name="profile_type" id="profile-kid" value="kid" checked />
+          <label for="profile-kid">🧒 Kid</label>
+          <input type="radio" name="profile_type" id="profile-adult" value="adult" />
+          <label for="profile-adult">🏋️ Adult</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Display name</label>
+        <input type="text" name="display_name" required placeholder="What should we call you?" />
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" name="username" required placeholder="Pick a username" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="At least 6 characters" minlength="6" />
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Create account</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/login-animation.js') }}"></script>
+<script src="{{ url_for('static', filename='js/duo-mascot.js') }}"></script>
+{% endblock %}

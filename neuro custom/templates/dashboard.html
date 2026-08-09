@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Neuro-Pulse AI{% endblock %}
+{% block content %}
+
+<div class="glass card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+  <div>
+    <h1 style="font-size:26px;">Welcome back, {{ current_user['display_name'] }} 👋</h1>
+    <p style="margin:0;">"{{ motivational_line }}"</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <a class="btn btn-ghost" href="{{ url_for('health_profile') }}">🩺 Health Profile{{ ' (' ~ health_conditions_count ~ ')' if health_conditions_count else '' }}</a>
+    <a class="btn btn-ghost" href="{{ url_for('growth') }}">📈 Growth &amp; Health</a>
+    <div class="pill" style="background:var(--accent-soft);color:var(--accent);">Level {{ level }}</div>
+  </div>
+</div>
+
+{% if last_activity %}
+<div class="glass card" style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+  <div>
+    <p style="margin:0;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);font-weight:600;">Continue where you left off</p>
+    <h3 style="margin:4px 0 0;font-size:17px;">{{ last_activity['activity_name'] }}</h3>
+  </div>
+  {% set resume_url = url_for('kids_play', game_id=last_activity['activity_id']) if last_activity['category'] == 'kids_game' else (url_for('stem_play', puzzle_id=last_activity['activity_id']) if last_activity['category'] == 'stem_puzzle' else url_for('adult_exercise', exercise_id=last_activity['activity_id'])) %}
+  <a class="btn btn-primary" href="{{ resume_url }}">Resume →</a>
+</div>
+{% endif %}
+
+<div class="stat-grid" style="margin-top:18px;">
+  <div class="glass stat-tile"><div class="label">Total XP</div><div class="value">{{ totals['total_xp'] }}</div></div>
+  <div class="glass stat-tile"><div class="label">Total Reps / Catches</div><div class="value">{{ totals['total_reps'] }}</div></div>
+  <div class="glass stat-tile"><div class="label">Sessions</div><div class="value">{{ totals['total_sessions'] }}</div></div>
+  <div class="glass stat-tile"><div class="label">Day Streak</div><div class="value">🔥 {{ streak }}</div></div>
+</div>
+
+<div class="section-header">
+  <h2>{{ 'Today\'s Kids Plan' if current_user['profile_type'] == 'kid' else "Today's Fitness Plan" }}</h2>
+  <a class="see-all" href="{{ url_for('kids_plan') if current_user['profile_type'] == 'kid' else url_for('adult_plan') }}">See full plan →</a>
+</div>
+<div class="plan-list">
+  {% set plan = kids_plan if current_user['profile_type'] == 'kid' else adult_plan %}
+  {% for item in plan[:3] %}
+  <a href="{{ item.link }}" class="glass plan-item {{ 'done' if item.id in done_today }}">
+    <span class="plan-emoji">{{ item.emoji }}</span>
+    <span class="plan-info"><h4>{{ item.title }}</h4><p>{{ item.detail }}</p></span>
+    <span class="plan-xp">+{{ item.xp }} XP</span>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="section-header">
+  <h2>🧒 Kids Zone</h2>
+  <a class="see-all" href="{{ url_for('kids_home') }}">See all games →</a>
+</div>
+<div class="activity-grid">
+  {% for g in kids_games[:3] %}
+  <a class="glass activity-card" href="{{ url_for('kids_play', game_id=g.id) }}">
+    <div class="glow-ring" style="background:{{ g.color }};"></div>
+    <span class="emoji">{{ g.emoji }}</span>
+    <h3>{{ g.name }}</h3>
+    <p>{{ g.tagline }}</p>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="section-header">
+  <h2>🧪 STEM Zone</h2>
+  <a class="see-all" href="{{ url_for('stem_home') }}">See all puzzles →</a>
+</div>
+<div class="activity-grid">
+  {% for p in [{'id':'math-jump','name':'Math Jump','emoji':'🔢','tagline':'Move to the correct answer.','color':'#38BDF8'}, {'id':'chem-water','name':'Forming Water','emoji':'💧','tagline':'Balance H2 + O2 with your body.','color':'#22D3EE'}, {'id':'chem-combustion','name':'Burning Methane','emoji':'🔥','tagline':'The trickiest balance yet.','color':'#FB7185'}] %}
+  <a class="glass activity-card" href="{{ url_for('stem_play', puzzle_id=p.id) }}">
+    <div class="glow-ring" style="background:{{ p.color }};"></div>
+    <span class="emoji">{{ p.emoji }}</span>
+    <h3>{{ p.name }}</h3>
+    <p>{{ p.tagline }}</p>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="section-header">
+  <h2>🏋️ Fitness Zone</h2>
+  <a class="see-all" href="{{ url_for('adult_home') }}">See all exercises →</a>
+</div>
+<div class="activity-grid">
+  {% for e in adult_exercises[:3] %}
+  <a class="glass activity-card" href="{{ url_for('adult_exercise', exercise_id=e.id) }}">
+    <div class="glow-ring" style="background:{{ e.color }};"></div>
+    <span class="emoji">{{ e.emoji }}</span>
+    <h3>{{ e.name }}</h3>
+    <p>{{ e.tagline }}</p>
+  </a>
+  {% endfor %}
+</div>
+
+{% if recent %}
+<div class="section-header"><h2>Recent Activity</h2></div>
+<div class="glass card">
+  {% for r in recent %}
+  <div class="flex-between" style="padding:10px 0; {{ 'border-bottom:1px solid var(--border);' if not loop.last }}">
+    <span>{{ r['activity_name'] }} <span class="text-muted">· {{ r['reps'] }} reps · {{ r['accuracy'] }}% form</span></span>
+    <span class="pill" style="background:var(--accent-soft);color:var(--accent);">+{{ r['xp_earned'] }} XP</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+{% if current_user['profile_type'] == 'kid' %}
+<script src="{{ url_for('static', filename='js/chat-widget.js') }}"></script>
+{% endif %}
+{% endblock %}

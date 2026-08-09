@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ g.csrf_token if g.csrf_token else '' }}" />
+  <title>{% block title %}Neuro-Pulse AI{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+  <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body
+  data-theme="{{ current_user['color_scheme'] if current_user else 'light' }}"
+  class="{{ 'theme-kid' if current_user and current_user['profile_type'] == 'kid' else 'theme-adult' }}"
+>
+
+  {% if current_user %}
+  <nav class="np-nav glass">
+    <a class="np-brand" href="{{ url_for('dashboard') }}">
+      <span class="np-brand-badge">✨</span>
+      <span>Neuro<strong>Pulse</strong></span>
+    </a>
+    <div class="np-nav-links">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.path == url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('kids_home') }}" class="{{ 'active' if request.path == url_for('kids_home') or '/kids/play' in request.path or '/kids/plan' in request.path or '/kids/buddy' in request.path }}">Kids Zone</a>
+      <a href="{{ url_for('stem_home') }}" class="{{ 'active' if '/kids/stem' in request.path }}">STEM Zone</a>
+      <a href="{{ url_for('adult_home') }}" class="{{ 'active' if '/adult' in request.path }}">Fitness</a>
+      <a href="{{ url_for('growth') }}" class="{{ 'active' if request.path == url_for('growth') }}">Growth</a>
+      <a href="{{ url_for('assistant') }}" class="{{ 'active' if request.path == url_for('assistant') }}">AI Assistant</a>
+    </div>
+    <div class="np-nav-user">
+      <button id="theme-toggle-btn" class="theme-toggle" title="Switch light/dark theme" type="button">
+        <span class="theme-icon-light">☀️</span><span class="theme-icon-dark">🌙</span>
+      </button>
+      <a href="{{ url_for('my_data') }}" class="np-logout" title="My Data">🔎</a>
+      <a href="{{ url_for('health_profile') }}" class="np-logout" title="Health & Safety Profile">🩺</a>
+      <span class="np-avatar" style="background:{{ current_user['avatar_color'] }}">{{ current_user['display_name'][0]|upper }}</span>
+      <span class="np-username">{{ current_user['display_name'] }}</span>
+      <a href="{{ url_for('logout') }}" class="np-logout">Log out</a>
+    </div>
+  </nav>
+  {% endif %}
+
+  <main class="np-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if current_user %}
+  <footer style="text-align:center;padding:24px;font-size:12px;">
+    <a href="{{ url_for('api_docs') }}" class="text-muted">Backend API docs</a>
+  </footer>
+  {% endif %}
+
+  {% if current_user and current_user['profile_type'] == 'kid' %}
+  <div id="buddy-launcher" class="buddy-launcher" title="Chat with Pulse Buddy">🤖</div>
+  {% endif %}
+
+  <script>
+    (function () {
+      const btn = document.getElementById('theme-toggle-btn');
+      if (!btn) return;
+      btn.addEventListener('click', async function () {
+        const current = document.body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.body.setAttribute('data-theme', next);
+        try {
+          await window.NPFetch('/api/theme/toggle', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ scheme: next }),
+          });
+        } catch (e) { /* theme still applied locally even if the save fails */ }
+      });
+    })();
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

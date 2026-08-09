@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}STEM Zone — Neuro-Pulse AI{% endblock %}
+{% block content %}
+<div class="glass card" style="text-align:center;">
+  <h1 style="font-size:28px;">🧪 STEM Zone</h1>
+  <p>Solve math and chemistry puzzles with your whole body — no keyboard needed!</p>
+</div>
+
+<div class="section-header"><h2>Math</h2></div>
+<div class="activity-grid">
+  {% for p in puzzles if p.subject == 'math' %}
+  <a class="glass activity-card" href="{{ url_for('stem_play', puzzle_id=p.id) }}">
+    <div class="glow-ring" style="background:{{ p.color }};"></div>
+    <span class="emoji">{{ p.emoji }}</span>
+    <h3>{{ p.name }}</h3>
+    <p>{{ p.tagline }}</p>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="section-header"><h2>Chemistry — Balance the Equation</h2></div>
+<div class="activity-grid">
+  {% for p in puzzles if p.subject == 'chemistry' %}
+  <a class="glass activity-card" href="{{ url_for('stem_play', puzzle_id=p.id) }}">
+    <div class="glow-ring" style="background:{{ p.color }};"></div>
+    <span class="emoji">{{ p.emoji }}</span>
+    <h3>{{ p.name }}</h3>
+    <p>{{ p.tagline }}</p>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="section-header"><h2>🌾 Agriculture — Crops &amp; Farming</h2></div>
+<div class="activity-grid">
+  {% for p in puzzles if p.subject == 'agriculture' %}
+  <a class="glass activity-card" href="{{ url_for('stem_play', puzzle_id=p.id) }}">
+    <div class="glow-ring" style="background:{{ p.color }};"></div>
+    <span class="emoji">{{ p.emoji }}</span>
+    <h3>{{ p.name }}</h3>
+    <p>{{ p.tagline }}</p>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="section-header"><h2>🔬 General Science</h2></div>
+<div class="activity-grid">
+  {% for p in puzzles if p.subject == 'science' %}
+  <a class="glass activity-card" href="{{ url_for('stem_play', puzzle_id=p.id) }}">
+    <div class="glow-ring" style="background:{{ p.color }};"></div>
+    <span class="emoji">{{ p.emoji }}</span>
+    <h3>{{ p.name }}</h3>
+    <p>{{ p.tagline }}</p>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat-widget.js') }}"></script>
+{% endblock %}
